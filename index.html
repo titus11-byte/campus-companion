@@ -1,0 +1,1297 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campus Companion</title>
+<meta name="theme-color" content="#2347d5">
+<link rel="manifest" href="manifest.json">
+
+<style>
+:root {
+    --primary: #2347d5;
+    --dark: #14213d;
+    --light: #f4f6fb;
+    --white: #ffffff;
+    --text: #263247;
+    --muted: #718096;
+    --border: #e4e9f2;
+    --danger: #dc3545;
+    --success: #198754;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--light);
+    color: var(--text);
+}
+
+header {
+    background: var(--dark);
+    color: white;
+    padding: 22px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 25px;
+}
+
+header p {
+    margin: 6px 0 0;
+    color: #cbd5e1;
+}
+
+main {
+    max-width: 1200px;
+    margin: auto;
+    padding: 30px 20px;
+}
+
+.welcome {
+    margin-bottom: 25px;
+}
+
+.welcome h2 {
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+.muted {
+    color: var(--muted);
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.card {
+    background: var(--white);
+    border-radius: 13px;
+    padding: 22px;
+    box-shadow: 0 3px 14px rgba(20, 33, 61, 0.06);
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+}
+
+.feature-card {
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.feature-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(20, 33, 61, 0.12);
+}
+
+.feature-icon {
+    font-size: 34px;
+    margin-bottom: 12px;
+}
+
+.feature-card h3 {
+    margin: 5px 0 8px;
+}
+
+.feature-card p {
+    color: var(--muted);
+    margin-bottom: 0;
+    line-height: 1.5;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+}
+
+.stat-card h3 {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.stat-card strong {
+    display: block;
+    margin-top: 10px;
+    font-size: 27px;
+    color: var(--primary);
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+.page-title {
+    margin: 10px 0 22px;
+}
+
+.back-btn {
+    background: #e7ecff;
+    color: var(--primary);
+    margin-bottom: 15px;
+}
+
+form {
+    display: grid;
+    gap: 12px;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 15px;
+    background: white;
+    color: var(--text);
+}
+
+textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+button {
+    border: none;
+    border-radius: 8px;
+    padding: 12px 17px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    background: var(--primary);
+    color: white;
+    transition: 0.2s;
+}
+
+button:hover {
+    opacity: 0.88;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.delete-btn {
+    background: var(--danger);
+}
+
+.small-btn {
+    padding: 8px 12px;
+    margin: 4px 4px 0 0;
+}
+
+.secondary-btn {
+    background: #e7ecff;
+    color: var(--primary);
+}
+
+.item {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 17px;
+    margin-bottom: 13px;
+}
+
+.item h3 {
+    margin-top: 0;
+}
+
+.item p {
+    margin: 7px 0;
+    line-height: 1.5;
+}
+
+.empty-state {
+    color: var(--muted);
+    padding: 15px 0;
+}
+
+.result-box {
+    background: #edf2ff;
+    border-radius: 10px;
+    padding: 20px;
+    margin-top: 15px;
+}
+
+.result-box h2 {
+    color: var(--primary);
+    margin-bottom: 0;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: var(--muted);
+}
+
+@media (max-width: 600px) {
+    header {
+        padding: 20px;
+    }
+
+    main {
+        padding: 20px 14px;
+    }
+
+    .welcome h2 {
+        font-size: 23px;
+    }
+}
+/* CROSS-PLATFORM RESPONSIVE DESIGN */
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+main {
+    width: 100%;
+    max-width: 1100px;
+    margin: auto;
+}
+
+input, textarea, select {
+    min-width: 0;
+    max-width: 100%;
+}
+
+button {
+    min-height: 44px;
+}
+
+.stat-card, .feature-card, .item {
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
+@media (max-width: 768px) {
+    header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    main {
+        padding: 16px 12px;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .stat-card {
+        padding: 13px;
+    }
+
+    .stat-card strong {
+        font-size: 23px;
+    }
+
+    button {
+        max-width: 100%;
+    }
+
+    .item {
+        padding: 14px;
+    }
+}
+
+@media (max-width: 380px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .welcome h2 {
+        font-size: 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>🎓 Campus Companion</h1>
+        <p>Your Academic Life, Simplified.</p>
+    </div>
+    <div id="headerStudent">Student Dashboard</div>
+</header>
+
+<main>
+
+
+<!-- DASHBOARD -->
+<section id="dashboardPage" class="page">
+
+    <div class="welcome">
+        <h2>Welcome, <span id="welcomeName">Student</span> 👋</h2>
+        <p class="muted">Your academic progress at a glance.</p>
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <h3>Total Assignments</h3>
+            <strong id="assignmentCount">0</strong>
+        </div>
+
+        <div class="stat-card">
+            <h3>Pending Assignments</h3>
+            <strong id="pendingCount">0</strong>
+        </div>
+
+        <div class="stat-card">
+            <h3>Upcoming Exams</h3>
+            <strong id="upcomingExamCount">0</strong>
+        </div>
+
+        <div class="stat-card">
+            <h3>Lecture Notes</h3>
+            <strong id="noteCount">0</strong>
+        </div>
+
+        <div class="stat-card">
+            <h3>Academic Units</h3>
+            <strong id="gpaUnitCount">0</strong>
+        </div>
+
+        <div class="stat-card">
+            <h3>Current GPA</h3>
+            <strong id="dashboardGPA">0.00</strong>
+        </div>
+
+    </div>
+
+    <div class="card">
+        <h2>📊 Academic Performance</h2>
+        <p class="muted">Your current weighted GPA.</p>
+        <div class="result-box">
+            <h2 id="performanceGPA">0.00</h2>
+            <p id="performanceMessage">Add academic units to track your performance.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>⏳ Pending Assignments</h2>
+        <div id="dashboardAssignments">
+            <p class="empty-state">No pending assignments.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>📅 Upcoming Examinations</h2>
+        <div id="dashboardExams">
+            <p class="empty-state">No upcoming examinations.</p>
+        </div>
+    </div>
+
+    <h2>Academic Tools</h2>
+
+    <div class="dashboard-grid">
+
+        <div class="card feature-card" onclick="openAssignments()">
+            <div class="feature-icon">📝</div>
+            <h3>Assignment Manager</h3>
+            <p>Create, manage and track assignments.</p>
+        </div>
+
+        <div class="card feature-card" onclick="openExams()">
+            <div class="feature-icon">📚</div>
+            <h3>Examination Manager</h3>
+            <p>Keep track of upcoming examinations.</p>
+        </div>
+
+        <div class="card feature-card" onclick="openNotes()">
+            <div class="feature-icon">📖</div>
+            <h3>Lecture Notes</h3>
+            <p>Save and manage your study notes.</p>
+        </div>
+
+        <div class="card feature-card" onclick="openTimetable()">
+            <div class="feature-icon">🗓️</div>
+            <h3>Timetable</h3>
+            <p>Organise your academic schedule.</p>
+        </div>
+
+        <div class="card feature-card" onclick="openProfile()">
+            <div class="feature-icon">👤</div>
+            <h3>Student Profile</h3>
+            <p>Manage your personal information.</p>
+        </div>
+
+        <div class="card feature-card" onclick="openGPA()">
+            <div class="feature-icon">🎓</div>
+            <h3>GPA Calculator</h3>
+            <p>Calculate your academic performance.</p>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ASSIGNMENTS -->
+<section id="assignmentPage" class="page">
+
+    <button class="back-btn" onclick="goHome()">← Dashboard</button>
+    <h2 class="page-title">📝 Assignment Manager</h2>
+
+    <div class="card">
+        <h3>Add New Assignment</h3>
+
+        <form onsubmit="addAssignment(event)">
+            <input id="assignmentTitle" placeholder="Assignment Title" required>
+            <input id="assignmentUnit" placeholder="Unit Name" required>
+            <input id="assignmentDue" type="date" required>
+
+            <select id="assignmentStatus">
+                <option value="Pending">Pending</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+            </select>
+
+            <textarea id="assignmentDescription" placeholder="Assignment Description"></textarea>
+
+            <button type="submit">Add Assignment</button>
+        </form>
+    </div>
+
+    <h3>My Assignments</h3>
+    <div id="assignmentList"></div>
+
+</section>
+
+
+<!-- EXAMINATIONS -->
+<section id="examsPage" class="page">
+
+    <button class="back-btn" onclick="goHome()">← Dashboard</button>
+    <h2 class="page-title">📚 Examination Manager</h2>
+
+    <div class="card">
+        <h3>Add Examination</h3>
+
+        <form onsubmit="addExam(event)">
+            <input id="examUnit" placeholder="Unit Name" required>
+            <input id="examDate" type="date" required>
+            <input id="examTime" type="time">
+            <input id="examVenue" placeholder="Examination Venue">
+
+            <button type="submit">Add Examination</button>
+        </form>
+    </div>
+
+    <h3>Upcoming Examinations</h3>
+    <div id="examList"></div>
+
+</section>
+
+
+<!-- LECTURE NOTES -->
+<section id="notesPage" class="page">
+
+    <button class="back-btn" onclick="goHome()">← Dashboard</button>
+    <h2 class="page-title">📖 Lecture Notes Manager</h2>
+
+    <div class="card">
+        <h3>Create New Note</h3>
+
+        <form onsubmit="addNote(event)">
+            <input id="noteTitle" placeholder="Note Title" required>
+            <input id="noteUnit" placeholder="Unit Name" required>
+            <textarea id="noteContent" placeholder="Write your lecture notes here..." required></textarea>
+
+            <button type="submit">Save Note</button>
+        </form>
+    </div>
+
+    <h3>Saved Notes</h3>
+    <div id="notesList"></div>
+
+</section>
+
+
+<!-- TIMETABLE -->
+<section id="timetablePage" class="page">
+
+    <button class="back-btn" onclick="goHome()">← Dashboard</button>
+    <h2 class="page-title">🗓️ Academic Timetable</h2>
+
+    <div class="card">
+        <h3>Add Timetable Activity</h3>
+
+        <form onsubmit="addTimetable(event)">
+            <input id="timetableUnit" placeholder="Unit / Activity Name" required>
+
+            <select id="timetableDay" required>
+                <option value="">Select Day</option>
+                <option>Monday</option>
+                <option>Tuesday</option>
+                <option>Wednesday</option>
+                <option>Thursday</option>
+                <option>Friday</option>
+                <option>Saturday</option>
+                <option>Sunday</option>
+            </select>
+
+            <input id="timetableStart" type="time" required>
+            <input id="timetableEnd" type="time" required>
+            <input id="timetableVenue" placeholder="Venue">
+
+            <button type="submit">Add to Timetable</button>
+        </form>
+    </div>
+
+    <h3>My Weekly Schedule</h3>
+    <div id="timetableList"></div>
+
+</section>
+
+
+<!-- STUDENT PROFILE -->
+<section id="profilePage" class="page">
+
+    <button class="back-btn" onclick="goHome()">← Dashboard</button>
+    <h2 class="page-title">👤 Student Profile</h2>
+
+    <div class="card">
+        <h3>Personal and Academic Information</h3>
+
+        <form onsubmit="saveProfile(event)">
+            <input id="profileName" placeholder="Full Name" required>
+            <input id="profileReg" placeholder="Registration Number">
+            <input id="profileEmail" type="email" placeholder="Email Address">
+            <input id="profilePhone" placeholder="Phone Number">
+            <input id="profileUniversity" placeholder="University">
+            <input id="profileCourse" placeholder="Course / Programme">
+            <select id="profileYear">
+                <option value="">Select Year of Study</option>
+                <option>First Year</option>
+                <option>Second Year</option>
+                <option>Third Year</option>
+                <option>Fourth Year</option>
+                <option>Fifth Year</option>
+                <option>Sixth Year</option>
+            </select>
+
+            <button type="submit">Save Profile</button>
+        </form>
+    </div>
+
+</section>
+
+
+<!-- GPA CALCULATOR -->
+<section id="gpaPage" class="page">
+
+    <button class="back-btn" onclick="goHome()">← Dashboard</button>
+    <h2 class="page-title">🎓 GPA and Grade Calculator</h2>
+
+    <div class="card">
+        <h3>Add Academic Unit</h3>
+
+        <form onsubmit="addGPAUnit(event)">
+            <input id="gpaUnit" placeholder="Unit Name" required>
+
+            <input id="gpaMarks" type="number"
+                placeholder="Enter Marks (0-100)"
+                min="0" max="100" step="0.01" required>
+
+            <input id="gpaCredits" type="number"
+                placeholder="Credit Hours"
+                min="0.01" step="0.01" value="3" required>
+
+            <button type="submit">Add Academic Unit</button>
+        </form>
+
+        <p class="muted">The calculator uses a sample grading scale. Confirm your university's official grading system before relying on the result.</p>
+    </div>
+
+    <h3>Academic Results</h3>
+    <div id="gpaList"></div>
+
+    <div class="card">
+        <h3>Semester Performance</h3>
+        <p>Total Units: <strong id="totalUnits">0</strong></p>
+        <p>Total Credit Hours: <strong id="totalCredits">0</strong></p>
+
+        <div class="result-box">
+            <p>Weighted GPA</p>
+            <h2 id="gpaResult">0.00</h2>
+        </div>
+    </div>
+
+</section>
+
+</main>
+
+<footer>
+    Campus Companion © 2026 | Your Academic Life, Simplified.
+</footer>
+
+
+<script>
+
+// ======================================
+// DATA STORAGE
+// ======================================
+
+function loadData(key) {
+    try {
+        const data = JSON.parse(localStorage.getItem(key));
+        return Array.isArray(data) ? data : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+function saveData(key, data) {
+    localStorage.setItem(key, JSON.stringify(data));
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+}
+
+let assignments = loadData("campusAssignments");
+let exams = loadData("campusExams");
+let notes = loadData("campusNotes");
+let timetable = loadData("campusTimetable");
+let gpaUnits = loadData("campusGPA");
+
+
+// ======================================
+// PAGE NAVIGATION
+// ======================================
+
+const pages = [
+    "dashboardPage",
+    "assignmentPage",
+    "examsPage",
+    "notesPage",
+    "timetablePage",
+    "profilePage",
+    "gpaPage"
+];
+
+function showPage(pageId) {
+    pages.forEach(id => {
+        document.getElementById(id).classList.remove("active");
+    });
+
+    document.getElementById(pageId).classList.add("active");
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function goHome() {
+    showPage("dashboardPage");
+    updateDashboard();
+}
+
+function openAssignments() {
+    showPage("assignmentPage");
+    displayAssignments();
+}
+
+function openExams() {
+    showPage("examsPage");
+    displayExams();
+}
+
+function openNotes() {
+    showPage("notesPage");
+    displayNotes();
+}
+
+function openTimetable() {
+    showPage("timetablePage");
+    displayTimetable();
+}
+
+function openProfile() {
+    showPage("profilePage");
+    loadProfile();
+}
+
+function openGPA() {
+    showPage("gpaPage");
+    displayGPA();
+}
+
+
+// ======================================
+// DASHBOARD
+// ======================================
+
+
+function updateDashboard() {
+    const profile = JSON.parse(localStorage.getItem("campusStudentProfile") || "{}");
+
+    document.getElementById("welcomeName").textContent = profile.name || "Student";
+    document.getElementById("headerStudent").textContent = profile.name || "Student";
+
+    const pending = assignments.filter(item => item.status !== "Completed");
+
+    const today = new Date();
+    const todayString = today.getFullYear() + "-" +
+        String(today.getMonth() + 1).padStart(2, "0") + "-" +
+        String(today.getDate()).padStart(2, "0");
+
+    const upcoming = exams
+        .filter(item => item.date >= todayString)
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+    let totalCredits = 0;
+    let totalPoints = 0;
+
+    gpaUnits.forEach(item => {
+        totalCredits += Number(item.credits);
+        totalPoints += Number(item.points) * Number(item.credits);
+    });
+
+    const currentGPA = totalCredits > 0 ? totalPoints / totalCredits : 0;
+
+    document.getElementById("assignmentCount").textContent = assignments.length;
+    document.getElementById("pendingCount").textContent = pending.length;
+    document.getElementById("upcomingExamCount").textContent = upcoming.length;
+    document.getElementById("noteCount").textContent = notes.length;
+    document.getElementById("gpaUnitCount").textContent = gpaUnits.length;
+    document.getElementById("dashboardGPA").textContent = currentGPA.toFixed(2);
+    document.getElementById("performanceGPA").textContent = currentGPA.toFixed(2);
+
+    document.getElementById("performanceMessage").textContent =
+        gpaUnits.length > 0
+        ? "Your current weighted academic performance."
+        : "Add academic units to track your performance.";
+
+    const assignmentContainer = document.getElementById("dashboardAssignments");
+
+    assignmentContainer.innerHTML = pending.length === 0
+        ? '<p class="empty-state">No pending assignments. Great work!</p>'
+        : pending.slice(0, 5).map(item => `
+            <div class="item">
+                <h3>${escapeHTML(item.title)}</h3>
+                <p>Unit: ${escapeHTML(item.unit)}</p>
+                <p>Due: ${escapeHTML(item.due)}</p>
+                <p>Status: ${escapeHTML(item.status)}</p>
+            </div>
+        `).join("");
+
+    const examContainer = document.getElementById("dashboardExams");
+
+    examContainer.innerHTML = upcoming.length === 0
+        ? '<p class="empty-state">No upcoming examinations.</p>'
+        : upcoming.slice(0, 5).map(item => `
+            <div class="item">
+                <h3>${escapeHTML(item.unit)}</h3>
+                <p>Date: ${escapeHTML(item.date)}</p>
+                <p>Time: ${escapeHTML(item.time || "Not specified")}</p>
+                <p>Venue: ${escapeHTML(item.venue || "Not specified")}</p>
+            </div>
+        `).join("");
+}
+
+// ASSIGNMENT MANAGER
+// ======================================
+
+function addAssignment(event) {
+    event.preventDefault();
+
+    const assignment = {
+        id: Date.now(),
+        title: document.getElementById("assignmentTitle").value.trim(),
+        unit: document.getElementById("assignmentUnit").value.trim(),
+        due: document.getElementById("assignmentDue").value,
+        status: document.getElementById("assignmentStatus").value,
+        description: document.getElementById("assignmentDescription").value.trim()
+    };
+
+    assignments.push(assignment);
+    saveData("campusAssignments", assignments);
+
+    event.target.reset();
+
+    displayAssignments();
+    updateDashboard();
+}
+
+function displayAssignments() {
+    const list = document.getElementById("assignmentList");
+
+    if (assignments.length === 0) {
+        list.innerHTML = '<p class="empty-state">No assignments added yet.</p>';
+        return;
+    }
+
+    list.innerHTML = assignments.map(item => `
+        <div class="item">
+            <h3>${escapeHTML(item.title)}</h3>
+            <p><strong>Unit:</strong> ${escapeHTML(item.unit)}</p>
+            <p><strong>Due Date:</strong> ${escapeHTML(item.due)}</p>
+            <p><strong>Status:</strong> ${escapeHTML(item.status)}</p>
+            <p>${escapeHTML(item.description)}</p>
+
+            <button class="small-btn secondary-btn"
+                onclick="changeAssignmentStatus(${item.id})">
+                Change Status
+            </button>
+
+            <button class="small-btn delete-btn"
+                onclick="deleteAssignment(${item.id})">
+                Delete
+            </button>
+        </div>
+    `).join("");
+}
+
+function changeAssignmentStatus(id) {
+    const item = assignments.find(a => a.id === id);
+    if (!item) return;
+
+    const statuses = ["Pending", "In Progress", "Completed"];
+    const current = statuses.indexOf(item.status);
+    item.status = statuses[(current + 1) % statuses.length];
+
+    saveData("campusAssignments", assignments);
+    displayAssignments();
+}
+
+function deleteAssignment(id) {
+    if (!confirm("Delete this assignment?")) return;
+
+    assignments = assignments.filter(item => item.id !== id);
+    saveData("campusAssignments", assignments);
+
+    displayAssignments();
+    updateDashboard();
+}
+
+
+// ======================================
+// EXAMINATION MANAGER
+// ======================================
+
+function addExam(event) {
+    event.preventDefault();
+
+    exams.push({
+        id: Date.now(),
+        unit: document.getElementById("examUnit").value.trim(),
+        date: document.getElementById("examDate").value,
+        time: document.getElementById("examTime").value,
+        venue: document.getElementById("examVenue").value.trim()
+    });
+
+    saveData("campusExams", exams);
+    event.target.reset();
+
+    displayExams();
+    updateDashboard();
+}
+
+function displayExams() {
+    const list = document.getElementById("examList");
+
+    if (exams.length === 0) {
+        list.innerHTML = '<p class="empty-state">No examinations scheduled yet.</p>';
+        return;
+    }
+
+    const sorted = [...exams].sort((a, b) => a.date.localeCompare(b.date));
+
+    list.innerHTML = sorted.map(item => `
+        <div class="item">
+            <h3>${escapeHTML(item.unit)}</h3>
+            <p><strong>Date:</strong> ${escapeHTML(item.date)}</p>
+            <p><strong>Time:</strong> ${escapeHTML(item.time || "Not specified")}</p>
+            <p><strong>Venue:</strong> ${escapeHTML(item.venue || "Not specified")}</p>
+
+            <button class="small-btn delete-btn"
+                onclick="deleteExam(${item.id})">
+                Delete Examination
+            </button>
+        </div>
+    `).join("");
+}
+
+function deleteExam(id) {
+    if (!confirm("Delete this examination?")) return;
+
+    exams = exams.filter(item => item.id !== id);
+    saveData("campusExams", exams);
+
+    displayExams();
+    updateDashboard();
+}
+
+
+// ======================================
+// LECTURE NOTES MANAGER
+// ======================================
+
+function addNote(event) {
+    event.preventDefault();
+
+    notes.push({
+        id: Date.now(),
+        title: document.getElementById("noteTitle").value.trim(),
+        unit: document.getElementById("noteUnit").value.trim(),
+        content: document.getElementById("noteContent").value.trim()
+    });
+
+    saveData("campusNotes", notes);
+    event.target.reset();
+
+    displayNotes();
+    updateDashboard();
+}
+
+function displayNotes() {
+    const list = document.getElementById("notesList");
+
+    if (notes.length === 0) {
+        list.innerHTML = '<p class="empty-state">No lecture notes saved yet.</p>';
+        return;
+    }
+
+    list.innerHTML = notes.map(item => `
+        <div class="item">
+            <h3>${escapeHTML(item.title)}</h3>
+            <p><strong>Unit:</strong> ${escapeHTML(item.unit)}</p>
+            <p style="white-space:pre-wrap">${escapeHTML(item.content)}</p>
+
+            <button class="small-btn secondary-btn"
+                onclick="editNote(${item.id})">
+                Edit Note
+            </button>
+
+            <button class="small-btn delete-btn"
+                onclick="deleteNote(${item.id})">
+                Delete Note
+            </button>
+        </div>
+    `).join("");
+}
+
+function editNote(id) {
+    const item = notes.find(note => note.id === id);
+    if (!item) return;
+
+    const newTitle = prompt("Edit note title:", item.title);
+    if (newTitle === null) return;
+
+    const newUnit = prompt("Edit unit name:", item.unit);
+    if (newUnit === null) return;
+
+    const newContent = prompt("Edit note content:", item.content);
+    if (newContent === null) return;
+
+    if (!newTitle.trim() || !newUnit.trim() || !newContent.trim()) {
+        alert("Note fields cannot be empty.");
+        return;
+    }
+
+    item.title = newTitle.trim();
+    item.unit = newUnit.trim();
+    item.content = newContent.trim();
+
+    saveData("campusNotes", notes);
+    displayNotes();
+}
+
+function deleteNote(id) {
+    if (!confirm("Delete this note?")) return;
+
+    notes = notes.filter(item => item.id !== id);
+    saveData("campusNotes", notes);
+
+    displayNotes();
+    updateDashboard();
+}
+
+
+// ======================================
+// TIMETABLE MANAGER
+// ======================================
+
+const dayOrder = [
+    "Monday", "Tuesday", "Wednesday", "Thursday",
+    "Friday", "Saturday", "Sunday"
+];
+
+function addTimetable(event) {
+    event.preventDefault();
+
+    const start = document.getElementById("timetableStart").value;
+    const end = document.getElementById("timetableEnd").value;
+
+    if (end <= start) {
+        alert("The ending time must be later than the starting time.");
+        return;
+    }
+
+    timetable.push({
+        id: Date.now(),
+        unit: document.getElementById("timetableUnit").value.trim(),
+        day: document.getElementById("timetableDay").value,
+        start: start,
+        end: end,
+        venue: document.getElementById("timetableVenue").value.trim()
+    });
+
+    saveData("campusTimetable", timetable);
+    event.target.reset();
+
+    displayTimetable();
+}
+
+function displayTimetable() {
+    const list = document.getElementById("timetableList");
+
+    if (timetable.length === 0) {
+        list.innerHTML = '<p class="empty-state">Your timetable is currently empty.</p>';
+        return;
+    }
+
+    const sorted = [...timetable].sort((a, b) => {
+        const dayDifference = dayOrder.indexOf(a.day) - dayOrder.indexOf(b.day);
+        return dayDifference || a.start.localeCompare(b.start);
+    });
+
+    list.innerHTML = sorted.map(item => `
+        <div class="item">
+            <h3>${escapeHTML(item.day)} — ${escapeHTML(item.unit)}</h3>
+            <p><strong>Time:</strong> ${escapeHTML(item.start)} - ${escapeHTML(item.end)}</p>
+            <p><strong>Venue:</strong> ${escapeHTML(item.venue || "Not specified")}</p>
+
+            <button class="small-btn delete-btn"
+                onclick="deleteTimetable(${item.id})">
+                Remove Activity
+            </button>
+        </div>
+    `).join("");
+}
+
+function deleteTimetable(id) {
+    if (!confirm("Remove this timetable activity?")) return;
+
+    timetable = timetable.filter(item => item.id !== id);
+    saveData("campusTimetable", timetable);
+
+    displayTimetable();
+}
+
+
+// ======================================
+// STUDENT PROFILE
+// ======================================
+
+function saveProfile(event) {
+    event.preventDefault();
+
+    const profile = {
+        name: document.getElementById("profileName").value.trim(),
+        reg: document.getElementById("profileReg").value.trim(),
+        email: document.getElementById("profileEmail").value.trim(),
+        phone: document.getElementById("profilePhone").value.trim(),
+        university: document.getElementById("profileUniversity").value.trim(),
+        course: document.getElementById("profileCourse").value.trim(),
+        year: document.getElementById("profileYear").value
+    };
+
+    localStorage.setItem("campusStudentProfile", JSON.stringify(profile));
+
+    updateDashboard();
+    alert("Student profile saved successfully!");
+}
+
+function loadProfile() {
+    const profile = JSON.parse(localStorage.getItem("campusStudentProfile") || "{}");
+
+    document.getElementById("profileName").value = profile.name || "";
+    document.getElementById("profileReg").value = profile.reg || "";
+    document.getElementById("profileEmail").value = profile.email || "";
+    document.getElementById("profilePhone").value = profile.phone || "";
+    document.getElementById("profileUniversity").value = profile.university || "";
+    document.getElementById("profileCourse").value = profile.course || "";
+    document.getElementById("profileYear").value = profile.year || "";
+}
+
+
+// ======================================
+// GPA CALCULATOR
+// ======================================
+
+function getGrade(marks) {
+    if (marks >= 70) return { grade: "A", points: 4 };
+    if (marks >= 60) return { grade: "B", points: 3 };
+    if (marks >= 50) return { grade: "C", points: 2 };
+    if (marks >= 40) return { grade: "D", points: 1 };
+    return { grade: "E", points: 0 };
+}
+
+function addGPAUnit(event) {
+    event.preventDefault();
+
+    const unit = document.getElementById("gpaUnit").value.trim();
+    const marksInput = document.getElementById("gpaMarks").value;
+    const creditsInput = document.getElementById("gpaCredits").value;
+
+    const marks = Number(marksInput);
+    const credits = Number(creditsInput);
+
+    if (!unit || marksInput === "" || creditsInput === "") {
+        alert("Please fill in all fields.");
+        return;
+    }
+
+    if (!Number.isFinite(marks) || marks < 0 || marks > 100 ||
+        !Number.isFinite(credits) || credits <= 0) {
+        alert("Enter valid marks and credit hours.");
+        return;
+    }
+
+    const result = getGrade(marks);
+
+    gpaUnits.push({
+        id: Date.now(),
+        unit: unit,
+        marks: marks,
+        credits: credits,
+        grade: result.grade,
+        points: result.points
+    });
+
+    saveData("campusGPA", gpaUnits);
+
+    event.target.reset();
+    document.getElementById("gpaCredits").value = "3";
+
+    displayGPA();
+    updateDashboard();
+}
+
+function displayGPA() {
+    const list = document.getElementById("gpaList");
+
+    let totalCredits = 0;
+    let totalPoints = 0;
+
+    if (gpaUnits.length === 0) {
+        list.innerHTML = '<p class="empty-state">No academic units added yet.</p>';
+    } else {
+        list.innerHTML = gpaUnits.map(item => {
+            totalCredits += Number(item.credits);
+            totalPoints += Number(item.points) * Number(item.credits);
+
+            return `
+                <div class="item">
+                    <h3>${escapeHTML(item.unit)}</h3>
+                    <p>Marks: ${escapeHTML(item.marks)}%</p>
+                    <p>Grade: <strong>${escapeHTML(item.grade)}</strong></p>
+                    <p>Grade Points: ${Number(item.points).toFixed(2)}</p>
+                    <p>Credit Hours: ${escapeHTML(item.credits)}</p>
+
+                    <button class="small-btn delete-btn"
+                        onclick="deleteGPAUnit(${item.id})">
+                        Delete Unit
+                    </button>
+                </div>
+            `;
+        }).join("");
+    }
+
+    const gpa = totalCredits > 0 ? totalPoints / totalCredits : 0;
+
+    document.getElementById("totalUnits").textContent = gpaUnits.length;
+    document.getElementById("totalCredits").textContent = totalCredits.toFixed(2);
+    document.getElementById("gpaResult").textContent = gpa.toFixed(2);
+}
+
+function deleteGPAUnit(id) {
+    if (!confirm("Delete this academic unit?")) return;
+
+    gpaUnits = gpaUnits.filter(item => item.id !== id);
+    saveData("campusGPA", gpaUnits);
+
+    displayGPA();
+    updateDashboard();
+}
+
+
+// ======================================
+// INITIALISE APPLICATION
+// ======================================
+
+function initialiseApp() {
+    showPage("dashboardPage");
+    updateDashboard();
+    displayAssignments();
+    displayExams();
+    displayNotes();
+    displayTimetable();
+    displayGPA();
+}
+
+initialiseApp();
+
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js')
+            .catch(error => console.error('Service worker registration failed:', error));
+    });
+}
+</script>
+</body>
+</html>
