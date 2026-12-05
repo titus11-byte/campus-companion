@@ -353,7 +353,7 @@ button {
 
 <header>
     <div>
-        <h1>ðŸŽ“ Campus Companion</h1>
+        <h1>Campus Companion</h1>
         <p>Your Academic Life, Simplified.</p>
     </div>
     <div id="headerStudent">Student Dashboard</div>
@@ -362,6 +362,35 @@ button {
 <main>
 
 
+<section id="authPage" class="page">
+    <div style="max-width:420px;margin:50px auto;padding:25px;background:white;border-radius:12px;box-shadow:0 3px 15px #0002;">
+        <h2 style="text-align:center;">Campus Companion</h2>
+        <p style="text-align:center;">Sign in to access your academic workspace.</p>
+
+        <form id="loginForm" onsubmit="loginStudent(event)">
+            <h3>Student Login</h3>
+            <label>Email</label>
+            <input id="loginEmail" type="email" required style="width:100%;padding:12px;margin:8px 0;">
+            <label>Password</label>
+            <input id="loginPassword" type="password" required style="width:100%;padding:12px;margin:8px 0;">
+            <button type="submit" style="width:100%;padding:12px;">Sign In</button>
+            <p style="text-align:center;">New student? <a href="#" onclick="showRegisterForm();return false;">Create account</a></p>
+        </form>
+
+        <form id="registerForm" onsubmit="registerStudent(event)" style="display:none;">
+            <h3>Create Student Account</h3>
+            <label>Email</label>
+            <input id="registerEmail" type="email" required style="width:100%;padding:12px;margin:8px 0;">
+            <label>Password (at least 6 characters)</label>
+            <input id="registerPassword" type="password" minlength="6" required style="width:100%;padding:12px;margin:8px 0;">
+            <button type="submit" style="width:100%;padding:12px;">Register</button>
+            <p style="text-align:center;">Already registered? <a href="#" onclick="showLoginForm();return false;">Sign in</a></p>
+        </form>
+
+ <form id=resetPasswordForm onsubmit=updateStudentPassword(event) style=display:none;><h3>Set New Password</h3><label>New password</label><input id=newPassword type=password minlength=6 required style=width:100%;padding:12px;margin:8px 0;><button type=submit style=width:100%;padding:12px;>Save New Password</button><p><a href=# onclick=showLoginForm();return false;>Back to sign in</a></p></form>
+        <p id="authMessage" role="status" style="text-align:center;"></p>
+    </div>
+</section>
 <!-- DASHBOARD -->
 <section id="dashboardPage" class="page">
 
@@ -695,6 +724,7 @@ function loadData(key) {
 
 function saveData(key, data) {
     localStorage.setItem(key, JSON.stringify(data));
+    if (currentUser) saveCloudData().catch(error => console.error(error));
 }
 
 function escapeHTML(value) {
@@ -718,7 +748,7 @@ let gpaUnits = loadData("campusGPA");
 // PAGE NAVIGATION
 // ======================================
 
-const pages = [
+const pages = [    "authPage",
     "dashboardPage",
     "assignmentPage",
     "examsPage",
@@ -1155,6 +1185,7 @@ function saveProfile(event) {
     };
 
     localStorage.setItem("campusStudentProfile", JSON.stringify(profile));
+    if (currentUser) saveCloudData().catch(error => console.error(error));
 
     updateDashboard();
     alert("Student profile saved successfully!");
@@ -1275,6 +1306,195 @@ function deleteGPAUnit(id) {
 
 
 // ======================================
+// AUTHENTICATION AND CLOUD SYNC
+let currentUser = null;
+
+function showRegisterForm() {
+    document.getElementById("loginForm").style.display = "none";
+    document.getElementById("registerForm").style.display = "block";
+    document.getElementById("authMessage").textContent = "";
+}
+
+function showLoginForm() {
+    document.getElementById("registerForm").style.display = "none";
+    document.getElementById("loginForm").style.display = "block";
+    document.getElementById("authMessage").textContent = "";
+}
+
+async function registerStudent(event) {
+    event.preventDefault();
+    const email = document.getElementById("registerEmail").value.trim();
+    const password = document.getElementById("registerPassword").value;
+    const message = document.getElementById("authMessage");
+    message.textContent = "Creating account...";
+
+    const { data, error } = await campusSupabase.auth.signUp({ email, password });
+
+    if (error) {
+        message.textContent = error.message;
+        return;
+    }
+
+    if (data.session) {
+        await enterApp(data.user);
+    } else {
+        message.textContent = "Account created. Check your email to confirm, then sign in.";
+    }
+}
+
+async function loginStudent(event) {
+    event.preventDefault();
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+    const message = document.getElementById("authMessage");
+    message.textContent = "Signing in...";
+
+    const { data, error } = await campusSupabase.auth.signInWithPassword({ email, password });
+
+    if (error) {
+        message.textContent = error.message;
+        return;
+    }
+
+    await enterApp(data.user);
+}
+
+async function logoutStudent() {
+    await campusSupabase.auth.signOut();
+    currentUser = null;
+    showPage("authPage");
+    document.getElementById("authMessage").textContent = "You have signed out.";
+}
+
+async function saveCloudData() {
+    if (!currentUser) return;
+
+    const payload = {
+        assignments, exams, notes, timetable, gpaUnits,
+        profile: JSON.parse(localStorage.getItem("campusStudentProfile") || "{}")
+    };
+
+    const { error } = await campusSupabase
+        .from("campus_data")
+        .upsert({
+            user_id: currentUser.id,
+            data: payload,
+            updated_at: new Date().toISOString()
+        }, { onConflict: "user_id" });
+
+    if (error) throw error;
+}
+
+async function loadCloudData() {
+    const { data, error } = await campusSupabase
+        .from("campus_data")
+        .select("data")
+        .eq("user_id", currentUser.id)
+        .maybeSingle();
+
+    if (error) throw error;
+
+    if (data && data.data) {
+        const saved = data.data;
+
+        assignments = Array.isArray(saved.assignments) ? saved.assignments : [];
+        exams = Array.isArray(saved.exams) ? saved.exams : [];
+        notes = Array.isArray(saved.notes) ? saved.notes : [];
+        timetable = Array.isArray(saved.timetable) ? saved.timetable : [];
+        gpaUnits = Array.isArray(saved.gpaUnits) ? saved.gpaUnits : [];
+
+        localStorage.setItem("campusAssignments", JSON.stringify(assignments));
+        localStorage.setItem("campusExams", JSON.stringify(exams));
+        localStorage.setItem("campusNotes", JSON.stringify(notes));
+        localStorage.setItem("campusTimetable", JSON.stringify(timetable));
+        localStorage.setItem("campusGPA", JSON.stringify(gpaUnits));
+        localStorage.setItem("campusStudentProfile", JSON.stringify(saved.profile || {}));
+    } else {
+        await saveCloudData();
+    }
+}
+
+async function enterApp(user) {
+    currentUser = user;
+
+    try {
+        await loadCloudData();
+    } catch (error) {
+        document.getElementById("authMessage").textContent =
+            "Cloud sync error: " + error.message;
+        return;
+    }
+
+    showPage("dashboardPage");
+    loadProfile();
+    updateDashboard();
+    displayAssignments();
+    displayExams();
+    displayNotes();
+    displayTimetable();
+    displayGPA();
+
+    if (!document.getElementById("logoutButton")) {
+        const button = document.createElement("button");
+        button.id = "logoutButton";
+        button.textContent = "Sign Out";
+        button.onclick = logoutStudent;
+        button.style.margin = "10px";
+        document.querySelector("header").appendChild(button);
+    }
+}
+
+// PASSWORD RESET FUNCTIONS
+
+async function sendPasswordReset() {
+    const email = document.getElementById("loginEmail").value.trim();
+    const message = document.getElementById("authMessage");
+
+    if (!email) {
+        message.textContent = "Enter your email first.";
+        return;
+    }
+
+    message.textContent = "Sending reset email...";
+
+    const { error } = await campusSupabase.auth.resetPasswordForEmail(email, {
+        redirectTo: "https://titus11-byte.github.io/campus-companion/"
+    });
+
+    message.textContent = error
+        ? error.message
+        : "Reset email sent. Check your inbox.";
+}
+
+async function updateStudentPassword(event) {
+    event.preventDefault();
+
+    const password = document.getElementById("newPassword").value;
+    const message = document.getElementById("authMessage");
+
+    const { error } = await campusSupabase.auth.updateUser({ password });
+
+    if (error) {
+        message.textContent = error.message;
+        return;
+    }
+
+    document.getElementById("resetPasswordForm").reset();
+    document.getElementById("resetPasswordForm").style.display = "none";
+    showLoginForm();
+    message.textContent = "Password updated successfully. Please sign in.";
+}
+
+campusSupabase.auth.onAuthStateChange((event) => {
+    if (event === "PASSWORD_RECOVERY") {
+        document.getElementById("loginForm").style.display = "none";
+        document.getElementById("registerForm").style.display = "none";
+        document.getElementById("resetPasswordForm").style.display = "block";
+        document.getElementById("authMessage").textContent = "Enter your new password.";
+        showPage("authPage");
+    }
+});
+
 // INITIALISE APPLICATION
 // ======================================
 
@@ -1288,7 +1508,16 @@ function initialiseApp() {
     displayGPA();
 }
 
-initialiseApp();
+campusSupabase.auth.getSession().then(({ data, error }) => {
+    if (error) {
+        showPage("authPage");
+        document.getElementById("authMessage").textContent = error.message;
+    } else if (data.session) {
+        enterApp(data.session.user);
+    } else {
+        showPage("authPage");
+    }
+});
 
 </script>
 
@@ -1302,5 +1531,14 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
 
 
